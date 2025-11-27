@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+
+  <defs>
+    <linearGradient id="grad1" x1="0%" y1="20%" x2="100%" y2="80%">
+      <stop offset="0%" stop-color="#4A5BFF"/>
+      <stop offset="100%" stop-color="#2EE2A6"/>
+    </linearGradient>
+    <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0" dy="18" stdDeviation="32" flood-color="#000000" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <!-- Rounded Square Background -->
+  <rect x="80" y="80" width="864" height="864" rx="180" fill="#F5F7FA"/>
+
+  <!-- Shield Icon -->
+  <g transform="translate(220,180)" filter="url(#shadow)">
+    <!-- Shield Outer  -->
+    <path d="
+      M292 0 
+      C180 40 108 66 60 84 
+      C40 92 24 112 24 136 
+      V356 
+      C24 480 132 612 292 680 
+      C452 612 560 480 560 356 
+      V136 
+      C560 112 544 92 524 84 
+      C476 66 404 40 292 0
+    "
+    fill="url(#grad1)"/>
+
+    <!-- Inner Cut (Gloss Shape) -->
+    <path d="
+      M292 40
+      C390 76 450 100 486 116
+      C496 120 504 132 504 144
+      V340
+      C504 448 408 556 292 604
+      C176 556 80 448 80 340
+      V144
+      C80 132 88 120 98 116
+      C134 100 194 76 292 40
+    "
+    fill="#ffffff" opacity="0.08"/>
+
+
+  </g>
+
+</svg>
