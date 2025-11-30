@@ -1,11 +1,11 @@
-# VaultLock
-
 <p align="center">
-  <img src="assets/icon/app_icon.png" alt="VaultLock Logo" width="120" height="120">
+  <img src="assets/icon.png" alt="VaultLock Logo" width="120" height="120"/>
 </p>
 
+<h1 align="center">🔐 VaultLock</h1>
+
 <p align="center">
-  <strong>Your Digital Fortress for Passwords</strong>
+  <strong>Your Passwords. Your Control. Zero Compromise.</strong>
 </p>
 
 <p align="center">
@@ -17,118 +17,125 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Android-green?style=flat-square" alt="Platform">
-  <img src="https://img.shields.io/badge/Flutter-3.0+-blue?style=flat-square" alt="Flutter">
-  <img src="https://img.shields.io/badge/Encryption-AES--256--GCM-red?style=flat-square" alt="Encryption">
-  <img src="https://img.shields.io/badge/License-MIT-yellow?style=flat-square" alt="License">
-  <img src="https://img.shields.io/badge/Version-2.0.0-purple?style=flat-square" alt="Version">
+  <img src="https://img.shields.io/badge/Platform-Android%20%7C%20iOS-blue?style=for-the-badge" alt="Platform"/>
+  <img src="https://img.shields.io/badge/Flutter-3.9+-02569B?style=for-the-badge&logo=flutter" alt="Flutter"/>
+  <img src="https://img.shields.io/badge/Encryption-AES--256--GCM-green?style=for-the-badge&logo=letsencrypt" alt="Encryption"/>
+  <img src="https://img.shields.io/badge/Version-2.0.0-orange?style=for-the-badge" alt="Version"/>
+  <img src="https://img.shields.io/badge/License-MIT-purple?style=for-the-badge" alt="License"/>
 </p>
 
 ---
 
-## About
+## 🌟 Overview
 
-VaultLock is a secure, offline password manager that uses **AES-256-GCM encryption** — the same military-grade standard used by governments and banks worldwide. Your master password creates a unique encryption key through PBKDF2 with 10,000 iterations, and each password is individually encrypted with a unique nonce.
-
-**Your data stays on YOUR device.** No servers. No cloud. No tracking. Not even the developer can access your passwords.
+**VaultLock** is a modern, secure, and beautifully designed password manager built with Flutter. All your sensitive data stays **100% offline** on your device—encrypted with military-grade AES-256-GCM encryption. No servers. No subscriptions. No compromises.
 
 ---
 
-## Features
+## ✨ Features
+
+<table>
+<tr>
+<td width="50%">
+
+### 🔒 Security First
+- **AES-256-GCM** encryption
+- **PBKDF2-SHA256** key derivation (10,000 iterations)
+- **Biometric authentication** (Face ID / Fingerprint)
+- **Zero-knowledge architecture** — we never see your data
+
+</td>
+<td width="50%">
+
+### 🎨 Modern Experience
+- **Beautiful dark/light themes**
+- **Intuitive Material Design 3 UI**
+- **Smooth animations** throughout
+- **3-page onboarding** for new users
+
+</td>
+</tr>
+<tr>
+<td width="50%">
+
+### 📱 Core Features
+- ⭐ **Favorites** — Quick access to important passwords
+- 🔍 **Smart Search** — Find entries instantly
+- 📊 **Password Strength Meter** — Visual security feedback
+- 🔑 **Secure Password Generator** — Create strong passwords
+
+</td>
+<td width="50%">
+
+### 🛡️ Advanced Tools
+- 🔬 **Security Audit** — Identify weak passwords
+- 📤 **Encrypted Export** — Secure backup sharing
+- 📥 **Import Support** — Migrate from other managers
+- 🔄 **Auto-lock** — Automatic protection
+
+</td>
+</tr>
+</table>
+
+---
+
+## 🔐 Security Architecture
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                        VaultLock Security                        │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│   ┌─────────────┐    ┌─────────────┐    ┌─────────────┐         │
+│   │   Master    │───▶│   PBKDF2    │───▶│  256-bit    │         │
+│   │  Password   │    │  SHA-256    │    │    Key      │         │
+│   └─────────────┘    │ (10K iter)  │    └──────┬──────┘         │
+│                      └─────────────┘           │                │
+│                                                ▼                │
+│   ┌─────────────┐    ┌─────────────┐    ┌─────────────┐         │
+│   │  Plaintext  │───▶│  AES-256    │───▶│  Encrypted  │         │
+│   │    Data     │    │    GCM      │    │    Data     │         │
+│   └─────────────┘    └─────────────┘    └──────┬──────┘         │
+│                                                │                │
+│                                                ▼                │
+│                                        ┌─────────────┐          │
+│                                        │   SQLite    │          │
+│                                        │  Database   │          │
+│                                        │  (Local)    │          │
+│                                        └─────────────┘          │
+│                                                                  │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+### Why VaultLock is Secure
 
 | Feature | Description |
 |---------|-------------|
-| 🔐 **AES-256-GCM Encryption** | Military-grade encryption protects every password |
-| 👆 **Biometric Authentication** | Unlock instantly with fingerprint or face recognition |
-| 📴 **100% Offline** | Your data never leaves your device |
-| ⏱️ **Auto-lock Protection** | Automatically locks after configurable inactivity |
-| 🎲 **Password Generator** | Create strong, random passwords with customizable options |
-| 📊 **Security Audit** | Analyze password strength, find weak & reused passwords |
-| ⭐ **Favorites** | Quick access to frequently used passwords |
-| 📁 **Categories** | Organize by type (Social, Finance, Work, Shopping, etc.) |
-| 💾 **Encrypted Backup** | Export and import your vault with password protection |
-| 🌙 **Dark Mode** | Beautiful UI with light and dark themes |
-| 🔍 **Smart Search** | Quickly find any password |
-| 📋 **Auto-clear Clipboard** | Automatically clears copied passwords after 30 seconds |
+| **Offline Storage** | All data stays on your device. No cloud sync = no cloud breaches |
+| **AES-256-GCM** | Same encryption standard used by governments and military |
+| **PBKDF2 Key Derivation** | Makes brute-force attacks computationally infeasible |
+| **Biometric Lock** | Additional layer with device-native security |
+| **No Analytics** | Zero tracking, zero telemetry, zero data collection |
 
 ---
 
-## Security
-
-VaultLock implements industry-standard cryptographic practices:
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    SECURITY ARCHITECTURE                     │
-├─────────────────────────────────────────────────────────────┤
-│  Master Password                                             │
-│       │                                                      │
-│       ▼                                                      │
-│  ┌─────────────────┐                                        │
-│  │  PBKDF2-SHA256  │  ◄── 256-bit Random Salt               │
-│  │  10,000 iterations                                       │
-│  └────────┬────────┘                                        │
-│           │                                                  │
-│           ▼                                                  │
-│  ┌─────────────────┐                                        │
-│  │  Derived Key    │                                        │
-│  └────────┬────────┘                                        │
-│           │                                                  │
-│           ▼                                                  │
-│  ┌─────────────────┐      ┌─────────────────┐              │
-│  │  AES-256-GCM    │ ◄──► │  96-bit Nonce   │              │
-│  │  Encryption     │      │  (per operation) │              │
-│  └────────┬────────┘      └─────────────────┘              │
-│           │                                                  │
-│           ▼                                                  │
-│  ┌─────────────────┐                                        │
-│  │  Encrypted Data │  ──► Stored in SQLite                  │
-│  └─────────────────┘                                        │
-└─────────────────────────────────────────────────────────────┘
-```
-
-### Technical Specifications
-
-| Component | Implementation |
-|-----------|---------------|
-| **Encryption Algorithm** | AES-256-GCM (Galois/Counter Mode) |
-| **Key Derivation** | PBKDF2-SHA256 |
-| **Iterations** | 10,000 |
-| **Salt** | 256-bit cryptographically random |
-| **Nonce/IV** | 96-bit unique per encryption |
-| **Authentication Tag** | 128-bit (GCM) |
-| **Local Storage** | SQLite with encrypted fields |
-| **Key Storage** | Android Keystore / iOS Keychain |
-
-### Why These Choices?
-
-- **AES-256-GCM**: Provides both confidentiality AND integrity. If anyone tampers with your data, decryption will fail.
-- **PBKDF2 with 10K iterations**: Makes brute-force attacks computationally expensive.
-- **Unique nonce per encryption**: Even identical passwords produce different ciphertexts.
-- **No cloud sync**: Eliminates the risk of server-side breaches entirely.
-
----
-
-## Screenshots
+## 📱 Screenshots
 
 <p align="center">
-  <i>Coming soon</i>
+  <i>Screenshots coming soon...</i>
 </p>
 
 ---
 
-## Installation
+## 🚀 Installation
 
-### Download APK
+### Prerequisites
 
-Download the latest release from the [Releases](https://github.com/Bhargavvz/VaultLock/releases) page.
+- Flutter SDK 3.9+
+- Android Studio / Xcode
+- Git
 
-### Build from Source
-
-**Requirements:**
-- Android 6.0 (API 23) or higher
-- Flutter 3.0 or higher
-- Android Studio / VS Code
+### Quick Start
 
 ```bash
 # Clone the repository
@@ -140,94 +147,116 @@ cd VaultLock
 # Install dependencies
 flutter pub get
 
+# Run the app
+flutter run
+
 # Build release APK
 flutter build apk --release
 ```
 
-The APK will be available at:
-```
-build/app/outputs/flutter-apk/app-release.apk
-```
+### Build Outputs
+
+| Platform | Command | Output Location |
+|----------|---------|-----------------|
+| Android APK | `flutter build apk` | `build/app/outputs/flutter-apk/` |
+| Android Bundle | `flutter build appbundle` | `build/app/outputs/bundle/` |
+| iOS | `flutter build ios` | `build/ios/iphoneos/` |
 
 ---
 
-## Usage
+## 📖 Usage
 
 ### Getting Started
 
-1. **Create Master Password** - On first launch, create a strong master password. This is the ONLY password you need to remember.
+1. **Launch VaultLock** — Complete the 3-page onboarding
+2. **Create Master Password** — This is your only key (remember it!)
+3. **Enable Biometrics** — Optional but recommended
+4. **Start Adding Passwords** — Use the + button
 
-2. **Add Passwords** - Tap the **+** button to add new entries. Fill in the title, username, password, and optional URL/notes.
+### Pro Tips
 
-3. **Organize** - Use categories (Social, Finance, Work, etc.) and favorites to keep things organized.
-
-4. **Generate Passwords** - Use the built-in generator to create strong, random passwords.
-
-5. **Security Audit** - Go to Settings → Security Audit to find weak, reused, or old passwords.
-
-6. **Backup Regularly** - Export your encrypted vault from Settings → Export. Store the backup file safely.
-
-### Tips
-
-- Use a **passphrase** (e.g., "correct-horse-battery-staple") for your master password — easy to remember, hard to crack.
-- Enable **biometrics** for convenient daily access.
-- Set **auto-lock** to 1-5 minutes for best security.
-- **Backup** your vault before changing phones or updating the app.
+| Tip | Description |
+|-----|-------------|
+| 🔑 **Use the Generator** | Let VaultLock create strong, unique passwords |
+| ⭐ **Mark Favorites** | Quick access to frequently used entries |
+| 🔍 **Search Smart** | Search by name, username, or website |
+| 📤 **Regular Backups** | Export your vault periodically |
+| 🔬 **Run Security Audits** | Check for weak or reused passwords |
 
 ---
 
-## Important Notice
+## 🛠️ Tech Stack
 
-> ⚠️ **There is NO password recovery.**
->
-> If you forget your master password, your data **cannot be recovered**. This is by design — it ensures that no one, not even the developer, can access your passwords.
->
-> **Always remember your master password and keep regular encrypted backups.**
-
----
-
-## Tech Stack
-
-- **Framework**: Flutter 3.x
-- **Language**: Dart
-- **Database**: SQLite (sqflite)
-- **Encryption**: PointyCastle
-- **Secure Storage**: flutter_secure_storage
-- **Biometrics**: local_auth
-- **State Management**: Provider
+| Category | Technology |
+|----------|------------|
+| **Framework** | Flutter 3.9+ |
+| **Language** | Dart |
+| **State Management** | Provider |
+| **Database** | SQLite (sqflite) |
+| **Encryption** | AES-256-GCM (encrypt + pointycastle) |
+| **Secure Storage** | flutter_secure_storage |
+| **Biometrics** | local_auth |
+| **UI/UX** | Material Design 3, Google Fonts |
 
 ---
 
-## Contributing
+## 📁 Project Structure
 
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+```
+lib/
+├── core/               # Core utilities & services
+│   ├── constants/      # App themes, colors, constants
+│   └── services/       # Database, encryption services
+├── models/             # Data models
+├── providers/          # State management
+├── screens/            # UI screens
+│   ├── add_edit/       # Add/Edit password
+│   ├── home/           # Main vault screen
+│   ├── onboarding/     # First launch experience
+│   ├── security_audit/ # Password security checker
+│   ├── settings/       # App settings
+│   └── view_password/  # Password details
+└── widgets/            # Reusable UI components
+```
 
 ---
 
-## License
+## 🤝 Contributing
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+Contributions are welcome! Here's how you can help:
+
+1. **Fork** the repository
+2. **Create** a feature branch (`git checkout -b feature/amazing-feature`)
+3. **Commit** your changes (`git commit -m 'Add amazing feature'`)
+4. **Push** to the branch (`git push origin feature/amazing-feature`)
+5. **Open** a Pull Request
+
+### Guidelines
+
+- Follow Flutter/Dart best practices
+- Write meaningful commit messages
+- Update documentation as needed
+- Test thoroughly before submitting
 
 ---
 
-## Author
+## 📄 License
+
+This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
+
+---
+
+## 👨‍💻 Author
+
+**Bhargav**
+- GitHub: [@Bhargavvz](https://github.com/Bhargavvz)
+
+---
 
 <p align="center">
-  Built with ❤️ by <a href="https://github.com/Bhargavvz">Bhargav</a>
+  <strong>⭐ Star this repo if VaultLock helps keep your passwords safe!</strong>
 </p>
 
 <p align="center">
-  <i>Your passwords, your control.</i>
-</p>
-
----
-
-<p align="center">
-  <sub>If you found this project useful, consider giving it a ⭐</sub>
+  Made with ❤️ and Flutter
 </p>
