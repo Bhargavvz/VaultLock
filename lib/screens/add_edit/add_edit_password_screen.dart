@@ -174,20 +174,43 @@ class _AddEditPasswordScreenState extends State<AddEditPasswordScreen> {
               ),
               const SizedBox(height: 8),
               SizedBox(
-                height: 40,
+                height: 44,
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
                   itemCount: AppConstants.categories.length - 1, // Exclude 'All'
                   itemBuilder: (context, index) {
                     final category = AppConstants.categories[index + 1];
                     final isSelected = category == _selectedCategory;
+                    final colorScheme = Theme.of(context).colorScheme;
+                    
                     return Padding(
                       padding: const EdgeInsets.only(right: 8),
                       child: FilterChip(
-                        label: Text(category),
+                        label: Text(
+                          category,
+                          style: TextStyle(
+                            color: isSelected 
+                                ? colorScheme.onPrimary
+                                : colorScheme.onSurface,
+                            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                            fontSize: 13,
+                          ),
+                        ),
                         selected: isSelected,
                         onSelected: (_) => setState(() => _selectedCategory = category),
                         showCheckmark: false,
+                        backgroundColor: colorScheme.surfaceContainerHighest,
+                        selectedColor: colorScheme.primary,
+                        side: BorderSide(
+                          color: isSelected 
+                              ? colorScheme.primary
+                              : colorScheme.outline.withOpacity(0.3),
+                          width: isSelected ? 2 : 1,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                       ),
                     );
                   },

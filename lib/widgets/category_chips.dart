@@ -13,8 +13,10 @@ class CategoryChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    
     return SizedBox(
-      height: 40,
+      height: 44,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -28,28 +30,31 @@ class CategoryChips extends StatelessWidget {
               right: index < AppConstants.categories.length - 1 ? 8 : 0,
             ),
             child: FilterChip(
-              label: Text(category),
+              label: Text(
+                category,
+                style: TextStyle(
+                  color: isSelected 
+                      ? colorScheme.onPrimary
+                      : colorScheme.onSurface,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                  fontSize: 13,
+                ),
+              ),
               selected: isSelected,
               onSelected: (_) => onCategorySelected(category),
-              backgroundColor: Theme.of(context).colorScheme.surface,
-              selectedColor: Theme.of(context).colorScheme.primary.withOpacity(0.15),
-              checkmarkColor: Theme.of(context).colorScheme.primary,
-              labelStyle: TextStyle(
-                color: isSelected
-                    ? Theme.of(context).colorScheme.primary
-                    : Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                fontSize: 13,
-              ),
+              backgroundColor: colorScheme.surfaceContainerHighest,
+              selectedColor: colorScheme.primary,
+              checkmarkColor: colorScheme.onPrimary,
               side: BorderSide(
                 color: isSelected
-                    ? Theme.of(context).colorScheme.primary.withOpacity(0.5)
-                    : Theme.of(context).colorScheme.outline.withOpacity(0.5),
+                    ? colorScheme.primary
+                    : colorScheme.outline.withOpacity(0.3),
+                width: isSelected ? 2 : 1,
               ),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               showCheckmark: false,
             ),
           );

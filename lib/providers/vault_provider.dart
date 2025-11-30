@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../core/services/key_management_service.dart';
 import '../core/services/database_service.dart';
@@ -42,10 +43,15 @@ class VaultProvider extends ChangeNotifier {
   int get autoLockMinutes => _autoLockMinutes;
   ClipboardService get clipboardService => _clipboardService;
 
+  /// Get favorite entries
+  List<PasswordEntry> get favoriteEntries => _entries.where((e) => e.isFavorite).toList();
+
   List<PasswordEntry> get _filteredEntries {
     List<PasswordEntry> filtered = _entries;
 
-    if (_selectedCategory != 'All') {
+    if (_selectedCategory == 'Favorites') {
+      filtered = filtered.where((e) => e.isFavorite).toList();
+    } else if (_selectedCategory != 'All') {
       filtered = filtered.where((e) => e.category == _selectedCategory).toList();
     }
 
@@ -96,6 +102,7 @@ class VaultProvider extends ChangeNotifier {
       notifyListeners();
       return true;
     } catch (e) {
+      debugPrint('Error setting up master password: $e');
       _appState = AppState.onboarding;
       notifyListeners();
       return false;
@@ -190,6 +197,21 @@ class VaultProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Toggle favorite status
+  Future<void> toggleFavorite(String id) async {
+    final index = _entries.indexWhere((e) => e.id == id);
+    if (index != -1) {
+      final entry = _entries[index];
+      final updatedEntry = entry.copyWith(
+        isFavorite: !entry.isFavorite,
+      );
+      await _databaseService.updateEntry(updatedEntry);
+      await _loadEntries();
+      _resetAutoLockTimer();
+      notifyListeners();
+    }
+  }
+
   /// Set selected category
   void setCategory(String category) {
     _selectedCategory = category;
@@ -234,15 +256,17 @@ class VaultProvider extends ChangeNotifier {
   }
 
   /// Import vault
-  Future<bool> importVault(String exportedData, String exportPassword) async {
+  Future<int> importVault(String exportedData, String exportPassword) async {
     final decryptedData = await _keyService.importVault(exportedData, exportPassword);
     if (decryptedData != null) {
-      await _databaseService.importEntries(decryptedData);
-      await _loadEntries();
-      notifyListeners();
-      return true;
+      final importedCount = await _databaseService.importEntries(decryptedData);
+      if (importedCount > 0) {
+        await _loadEntries();
+        notifyListeners();
+      }
+      return importedCount;
     }
-    return false;
+    return -1; // -1 indicates decryption failure (wrong password)
   }
 
   /// Copy to clipboard with auto-clear

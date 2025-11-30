@@ -1,7 +1,9 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:uuid/uuid.dart';
 import '../constants/app_constants.dart';
 import '../../models/password_entry.dart';
 import 'encryption_service.dart';
@@ -28,6 +30,7 @@ class DatabaseService {
       path,
       version: AppConstants.databaseVersion,
       onCreate: _onCreate,
+      onUpgrade: _onUpgrade,
     );
   }
 
@@ -41,10 +44,18 @@ class DatabaseService {
         nonce TEXT NOT NULL,
         mac TEXT NOT NULL,
         icon_name TEXT,
+        is_favorite INTEGER DEFAULT 0,
         created_at INTEGER NOT NULL,
         updated_at INTEGER NOT NULL
       )
     ''');
+  }
+
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      // Add is_favorite column for version 2
+      await db.execute('ALTER TABLE password_entries ADD COLUMN is_favorite INTEGER DEFAULT 0');
+    }
   }
 
   /// Insert a new password entry
@@ -71,6 +82,7 @@ class DatabaseService {
         'nonce': encrypted.nonce,
         'mac': encrypted.mac,
         'icon_name': entry.iconName,
+        'is_favorite': entry.isFavorite ? 1 : 0,
         'created_at': entry.createdAt.millisecondsSinceEpoch,
         'updated_at': entry.updatedAt.millisecondsSinceEpoch,
       },
@@ -101,6 +113,7 @@ class DatabaseService {
         'nonce': encrypted.nonce,
         'mac': encrypted.mac,
         'icon_name': entry.iconName,
+        'is_favorite': entry.isFavorite ? 1 : 0,
         'updated_at': DateTime.now().millisecondsSinceEpoch,
       },
       where: 'id = ?',
@@ -147,6 +160,7 @@ class DatabaseService {
         url: decrypted['url'] as String? ?? '',
         category: map['category'] as String,
         iconName: map['icon_name'] as String?,
+        isFavorite: (map['is_favorite'] as int?) == 1,
         createdAt: DateTime.fromMillisecondsSinceEpoch(map['created_at'] as int),
         updatedAt: DateTime.fromMillisecondsSinceEpoch(map['updated_at'] as int),
       );
@@ -188,6 +202,7 @@ class DatabaseService {
         url: decrypted['url'] as String? ?? '',
         category: map['category'] as String,
         iconName: map['icon_name'] as String?,
+        isFavorite: (map['is_favorite'] as int?) == 1,
         createdAt: DateTime.fromMillisecondsSinceEpoch(map['created_at'] as int),
         updatedAt: DateTime.fromMillisecondsSinceEpoch(map['updated_at'] as int),
       );
@@ -225,6 +240,7 @@ class DatabaseService {
         url: decrypted['url'] as String? ?? '',
         category: map['category'] as String,
         iconName: map['icon_name'] as String?,
+        isFavorite: (map['is_favorite'] as int?) == 1,
         createdAt: DateTime.fromMillisecondsSinceEpoch(map['created_at'] as int),
         updatedAt: DateTime.fromMillisecondsSinceEpoch(map['updated_at'] as int),
       );
@@ -262,6 +278,7 @@ class DatabaseService {
       url: decrypted['url'] as String? ?? '',
       category: map['category'] as String,
       iconName: map['icon_name'] as String?,
+      isFavorite: (map['is_favorite'] as int?) == 1,
       createdAt: DateTime.fromMillisecondsSinceEpoch(map['created_at'] as int),
       updatedAt: DateTime.fromMillisecondsSinceEpoch(map['updated_at'] as int),
     );
@@ -275,11 +292,44 @@ class DatabaseService {
   }
 
   /// Import entries from JSON
-  Future<void> importEntries(String jsonData) async {
-    final List<dynamic> data = jsonDecode(jsonData);
-    for (final item in data) {
-      final entry = PasswordEntry.fromMap(item as Map<String, dynamic>);
-      await insertEntry(entry);
+  Future<int> importEntries(String jsonData) async {
+    try {
+      final List<dynamic> data = jsonDecode(jsonData);
+      int importedCount = 0;
+      
+      for (final item in data) {
+        try {
+          final map = item as Map<String, dynamic>;
+          
+          // Generate new ID to avoid conflicts
+          final entry = PasswordEntry(
+            id: const Uuid().v4(), // Generate new ID
+            title: map['title'] as String? ?? 'Imported Entry',
+            username: map['username'] as String? ?? '',
+            password: map['password'] as String? ?? '',
+            notes: map['notes'] as String? ?? '',
+            url: map['url'] as String? ?? '',
+            category: map['category'] as String? ?? 'Other',
+            iconName: map['iconName'] as String?,
+            isFavorite: map['isFavorite'] == true || map['isFavorite'] == 1,
+            createdAt: map['createdAt'] != null 
+                ? DateTime.tryParse(map['createdAt'] as String) ?? DateTime.now()
+                : DateTime.now(),
+            updatedAt: DateTime.now(),
+          );
+          
+          await insertEntry(entry);
+          importedCount++;
+        } catch (e) {
+          // Skip invalid entries but continue importing
+          debugPrint('Failed to import entry: $e');
+        }
+      }
+      
+      return importedCount;
+    } catch (e) {
+      debugPrint('Failed to parse import data: $e');
+      return 0;
     }
   }
 

@@ -2,8 +2,12 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:share_plus/share_plus.dart';
 import '../../providers/vault_provider.dart';
 import '../../widgets/custom_text_field.dart';
+import '../../core/constants/app_constants.dart';
+import '../security_audit/security_audit_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -51,6 +55,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 builder: (context, provider, _) {
                   return Column(
                     children: [
+                      _buildActionTile(
+                        context,
+                        icon: Icons.shield_outlined,
+                        title: 'Security Audit',
+                        subtitle: 'Check password health',
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => const SecurityAuditScreen()),
+                          );
+                        },
+                      ),
                       _buildToggleTile(
                         context,
                         icon: Icons.fingerprint_rounded,
@@ -81,6 +97,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ],
                   );
                 },
+              ),
+              const SizedBox(height: 24),
+
+              // Autofill Section
+              _buildSectionHeader(context, 'AUTOFILL'),
+              _buildActionTile(
+                context,
+                icon: Icons.auto_fix_high_rounded,
+                title: 'Autofill Service',
+                subtitle: 'Enable VaultLock as autofill provider',
+                onTap: () => _showAutofillInfo(context),
               ),
               const SizedBox(height: 24),
 
@@ -121,7 +148,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 context,
                 icon: Icons.info_outline_rounded,
                 title: 'Version',
-                value: '1.0.0',
+                value: AppConstants.appVersion,
               ),
               _buildInfoTile(
                 context,
@@ -324,6 +351,108 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  Future<void> _showAutofillInfo(BuildContext context) async {
+    await showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(
+                Icons.auto_fix_high_rounded,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ),
+            const SizedBox(width: 12),
+            const Text('Autofill Service'),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'VaultLock can automatically fill your passwords in apps and websites.',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 16),
+            _buildAutofillStep(context, '1', 'Open Android Settings'),
+            _buildAutofillStep(context, '2', 'Go to Passwords & accounts'),
+            _buildAutofillStep(context, '3', 'Select Autofill service'),
+            _buildAutofillStep(context, '4', 'Choose VaultLock'),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primaryContainer.withOpacity(0.3),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.info_outline_rounded,
+                    size: 20,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Path may vary by device manufacturer',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Got it'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAutofillStep(BuildContext context, String number, String text) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        children: [
+          Container(
+            width: 24,
+            height: 24,
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.primary,
+              shape: BoxShape.circle,
+            ),
+            child: Center(
+              child: Text(
+                number,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Text(text, style: Theme.of(context).textTheme.bodyMedium),
+        ],
+      ),
+    );
+  }
+
   Future<void> _showChangePasswordDialog(BuildContext context) async {
     final currentPasswordController = TextEditingController();
     final newPasswordController = TextEditingController();
@@ -501,20 +630,38 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           passwordController.text,
                         );
 
-                        // Save to file
+                        // Save to temp file
                         final directory = await getApplicationDocumentsDirectory();
                         final timestamp = DateTime.now().millisecondsSinceEpoch;
-                        final file = File('${directory.path}/vault_backup_$timestamp.securepass');
+                        final fileName = 'vaultlock_backup_$timestamp.securepass';
+                        final file = File('${directory.path}/$fileName');
                         await file.writeAsString(exportData);
 
                         Navigator.pop(context);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text('Backup saved to: ${file.path}'),
-                            behavior: SnackBarBehavior.floating,
-                            duration: const Duration(seconds: 5),
-                          ),
+
+                        // Show share dialog
+                        final result = await Share.shareXFiles(
+                          [XFile(file.path)],
+                          subject: 'VaultLock Backup',
+                          text: 'Encrypted vault backup from VaultLock',
                         );
+
+                        if (result.status == ShareResultStatus.success) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Backup shared successfully!'),
+                              behavior: SnackBarBehavior.floating,
+                            ),
+                          );
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('Backup saved locally: $fileName'),
+                              behavior: SnackBarBehavior.floating,
+                              duration: const Duration(seconds: 5),
+                            ),
+                          );
+                        }
                       } catch (e) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
@@ -544,9 +691,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _showImportDialog(BuildContext context) async {
     final passwordController = TextEditingController();
-    final dataController = TextEditingController();
     final formKey = GlobalKey<FormState>();
     bool isLoading = false;
+    String? selectedFileName;
+    String? fileContent;
 
     await showDialog(
       context: context,
@@ -562,29 +710,79 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Paste the encrypted backup data and enter the password used during export.',
+                    'Select your encrypted backup file and enter the password.',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
                     ),
                   ),
                   const SizedBox(height: 16),
-                  CustomTextField(
-                    controller: dataController,
-                    label: 'Backup Data',
-                    hint: 'Paste encrypted data here',
-                    maxLines: 4,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Required';
+                  
+                  // File picker button
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      try {
+                        final result = await FilePicker.platform.pickFiles(
+                          type: FileType.any,
+                          allowMultiple: false,
+                        );
+                        
+                        if (result != null && result.files.single.path != null) {
+                          final file = File(result.files.single.path!);
+                          final content = await file.readAsString();
+                          setState(() {
+                            selectedFileName = result.files.single.name;
+                            fileContent = content;
+                          });
+                        }
+                      } catch (e) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Failed to read file'),
+                            behavior: SnackBarBehavior.floating,
+                          ),
+                        );
                       }
-                      return null;
                     },
+                    icon: const Icon(Icons.folder_open_rounded),
+                    label: Text(selectedFileName ?? 'Select Backup File'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(double.infinity, 50),
+                    ),
                   ),
+                  
+                  if (selectedFileName != null) ...[
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.primaryContainer.withOpacity(0.3),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.check_circle_rounded,
+                            color: Theme.of(context).colorScheme.primary,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              selectedFileName!,
+                              style: Theme.of(context).textTheme.bodySmall,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  
                   const SizedBox(height: 16),
                   CustomTextField(
                     controller: passwordController,
                     label: 'Export Password',
-                    hint: 'Enter the export password',
+                    hint: 'Enter the password used during export',
                     obscureText: true,
                     validator: (value) {
                       if (value == null || value.isEmpty) {
@@ -603,32 +801,40 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: const Text('Cancel'),
             ),
             ElevatedButton(
-              onPressed: isLoading
+              onPressed: isLoading || fileContent == null
                   ? null
                   : () async {
                       if (!formKey.currentState!.validate()) return;
 
                       setState(() => isLoading = true);
 
-                      final success = await context.read<VaultProvider>().importVault(
-                        dataController.text,
+                      final result = await context.read<VaultProvider>().importVault(
+                        fileContent!,
                         passwordController.text,
                       );
 
                       setState(() => isLoading = false);
 
-                      if (success) {
-                        Navigator.pop(context);
+                      Navigator.pop(context);
+                      
+                      if (result > 0) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('Successfully imported $result password${result > 1 ? 's' : ''}'),
+                            behavior: SnackBarBehavior.floating,
+                          ),
+                        );
+                      } else if (result == 0) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text('Vault imported successfully'),
+                            content: Text('No passwords found in backup file'),
                             behavior: SnackBarBehavior.floating,
                           ),
                         );
                       } else {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text('Failed to import vault. Check password.'),
+                            content: Text('Failed to import vault. Check the password.'),
                             behavior: SnackBarBehavior.floating,
                           ),
                         );
@@ -648,6 +854,5 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
 
     passwordController.dispose();
-    dataController.dispose();
   }
 }

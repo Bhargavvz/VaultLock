@@ -5,11 +5,13 @@ import '../models/password_entry.dart';
 class PasswordEntryCard extends StatelessWidget {
   final PasswordEntry entry;
   final VoidCallback onTap;
+  final VoidCallback? onFavoriteToggle;
 
   const PasswordEntryCard({
     super.key,
     required this.entry,
     required this.onTap,
+    this.onFavoriteToggle,
   });
 
   @override
@@ -25,6 +27,7 @@ class PasswordEntryCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           onTap: onTap,
+          onLongPress: onFavoriteToggle,
           borderRadius: BorderRadius.circular(16),
           child: Container(
             padding: const EdgeInsets.all(16),
@@ -45,23 +48,44 @@ class PasswordEntryCard extends StatelessWidget {
             child: Row(
               children: [
                 // Icon/Avatar
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: categoryColor.withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Center(
-                    child: Text(
-                      entry.avatarLetter,
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w600,
-                        color: categoryColor,
+                Stack(
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: categoryColor.withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Center(
+                        child: Text(
+                          entry.avatarLetter,
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w600,
+                            color: categoryColor,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
+                    if (entry.isFavorite)
+                      Positioned(
+                        right: -2,
+                        top: -2,
+                        child: Container(
+                          padding: const EdgeInsets.all(2),
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).colorScheme.surface,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.star_rounded,
+                            size: 14,
+                            color: Colors.amber[600],
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
                 const SizedBox(width: 14),
                 // Title and Username

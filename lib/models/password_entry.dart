@@ -9,6 +9,7 @@ class PasswordEntry {
   final String url;
   final String category;
   final String? iconName;
+  final bool isFavorite;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -21,6 +22,7 @@ class PasswordEntry {
     this.url = '',
     required this.category,
     this.iconName,
+    this.isFavorite = false,
     DateTime? createdAt,
     DateTime? updatedAt,
   })  : id = id ?? const Uuid().v4(),
@@ -36,6 +38,7 @@ class PasswordEntry {
     String? url,
     String? category,
     String? iconName,
+    bool? isFavorite,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -48,6 +51,7 @@ class PasswordEntry {
       url: url ?? this.url,
       category: category ?? this.category,
       iconName: iconName ?? this.iconName,
+      isFavorite: isFavorite ?? this.isFavorite,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? DateTime.now(),
     );
@@ -63,6 +67,7 @@ class PasswordEntry {
       'url': url,
       'category': category,
       'iconName': iconName,
+      'isFavorite': isFavorite,
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt.toIso8601String(),
     };
@@ -78,10 +83,33 @@ class PasswordEntry {
       url: map['url'] as String? ?? '',
       category: map['category'] as String,
       iconName: map['iconName'] as String?,
+      isFavorite: map['isFavorite'] == true || map['isFavorite'] == 1,
       createdAt: DateTime.parse(map['createdAt'] as String),
       updatedAt: DateTime.parse(map['updatedAt'] as String),
     );
   }
+
+  /// Get password strength score (0-100)
+  int get passwordStrength {
+    int score = 0;
+    if (password.length >= 8) score += 20;
+    if (password.length >= 12) score += 10;
+    if (password.length >= 16) score += 10;
+    if (password.contains(RegExp(r'[A-Z]'))) score += 15;
+    if (password.contains(RegExp(r'[a-z]'))) score += 15;
+    if (password.contains(RegExp(r'[0-9]'))) score += 15;
+    if (password.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>]'))) score += 15;
+    return score.clamp(0, 100);
+  }
+
+  /// Check if password is weak
+  bool get isWeakPassword => passwordStrength < 50;
+
+  /// Check if password is medium strength
+  bool get isMediumPassword => passwordStrength >= 50 && passwordStrength < 75;
+
+  /// Check if password is strong
+  bool get isStrongPassword => passwordStrength >= 75;
 
   /// Get masked username for display
   String get maskedUsername {

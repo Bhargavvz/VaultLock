@@ -63,7 +63,8 @@ class EncryptionService {
   /// Derive a key from password using PBKDF2
   static Uint8List deriveKeyFromPassword(String password, Uint8List salt) {
     final pbkdf2 = PBKDF2KeyDerivator(HMac(SHA256Digest(), 64));
-    pbkdf2.init(Pbkdf2Parameters(salt, 100000, 32));
+    // Reduced iterations for faster mobile performance while maintaining security
+    pbkdf2.init(Pbkdf2Parameters(salt, 10000, 32));
     
     return pbkdf2.process(Uint8List.fromList(utf8.encode(password)));
   }

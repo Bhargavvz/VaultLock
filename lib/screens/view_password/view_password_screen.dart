@@ -131,6 +131,23 @@ class _ViewPasswordScreenState extends State<ViewPasswordScreen> {
         ),
         actions: [
           IconButton(
+            icon: Icon(
+              _currentEntry.isFavorite ? Icons.star_rounded : Icons.star_outline_rounded,
+              color: _currentEntry.isFavorite ? Colors.amber[600] : null,
+            ),
+            onPressed: () async {
+              await context.read<VaultProvider>().toggleFavorite(_currentEntry.id);
+              // Refresh entry data
+              final entries = context.read<VaultProvider>().allEntries;
+              final updatedEntry = entries.firstWhere(
+                (e) => e.id == _currentEntry.id,
+                orElse: () => _currentEntry,
+              );
+              setState(() => _currentEntry = updatedEntry);
+            },
+            tooltip: _currentEntry.isFavorite ? 'Remove from favorites' : 'Add to favorites',
+          ),
+          IconButton(
             icon: const Icon(Icons.edit_outlined),
             onPressed: _editEntry,
             tooltip: 'Edit',

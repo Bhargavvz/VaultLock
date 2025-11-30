@@ -22,9 +22,12 @@ class AppTheme {
 
   // Password Strength Colors
   static const Color strengthWeak = Color(0xFFEF4444);
+  static const Color strengthFair = Color(0xFFF59E0B);
   static const Color strengthMedium = Color(0xFFF59E0B);
+  static const Color strengthGood = Color(0xFF3B82F6);
   static const Color strengthStrong = Color(0xFF3B82F6);
   static const Color strengthVeryStrong = Color(0xFF10B981);
+  static const Color strengthExcellent = Color(0xFF10B981);
 
   // Category Colors
   static const Map<String, Color> categoryColors = {

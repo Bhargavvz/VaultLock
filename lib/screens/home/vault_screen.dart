@@ -104,6 +104,9 @@ class _VaultScreenState extends State<VaultScreen> {
                             ),
                           );
                         },
+                        onFavoriteToggle: () {
+                          provider.toggleFavorite(entry.id);
+                        },
                       );
                     },
                   );
